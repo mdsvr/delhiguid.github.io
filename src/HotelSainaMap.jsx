@@ -1,7 +1,31 @@
-import React from 'react';
-import { MapPin, Navigation, Hotel, Building2, Train, Star, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MapPin, Navigation, Hotel, Building2, Train, Star, CheckCircle, Menu, X, ArrowUp, Instagram, Facebook, Phone, Mail, Clock } from 'lucide-react';
 
 const HotelSainaMap = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 400);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsMenuOpen(false);
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const hotelInfo = {
     name: "Hotel Saina International",
     fullName: "Hotel Saina International - Near Connaught Place & New Delhi Railway Station",
@@ -184,416 +208,469 @@ const HotelSainaMap = () => {
     }
   ];
 
+  const getColorClass = (color) => {
+    switch (color) {
+      case 'purple': return 'bg-purple-100 text-purple-600 border-purple-200 hover:border-purple-300';
+      case 'green': return 'bg-green-100 text-green-600 border-green-200 hover:border-green-300';
+      case 'blue': return 'bg-blue-100 text-blue-600 border-blue-200 hover:border-blue-300';
+      default: return 'bg-gray-100 text-gray-600 border-gray-200';
+    }
+  };
+
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50">
-      {/* Hotel Header */}
-      <div className="bg-white rounded-xl shadow-2xl p-8 mb-6">
-        <div className="flex items-start gap-6">
-          <div className="bg-gradient-to-br from-purple-500 to-indigo-600 p-4 rounded-xl shadow-lg">
-            <Hotel className="text-white" size={48} />
-          </div>
-          
-          <div className="flex-1">
-            <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-1">
-                  {hotelInfo.name}
-                </h1>
-                <p className="text-sm text-gray-600 mb-2">{hotelInfo.fullName}</p>
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-lg text-yellow-500">{hotelInfo.rating}</span>
-                  <span className="text-sm text-green-600 bg-green-50 px-3 py-1 rounded-full font-semibold">
-                    ✅ BOOKED
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600">{hotelInfo.reviews}</p>
-              </div>
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
+
+      {/* Navigation Bar */}
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-md border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center cursor-pointer" onClick={() => scrollToSection('home')}>
+              <Hotel className="h-8 w-8 text-indigo-600 mr-2" />
+              <span className="font-bold text-xl tracking-tight text-gray-900">Hotel Saina Int.</span>
             </div>
             
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <div className="flex items-start gap-2">
-                <MapPin className="text-purple-600 mt-1 flex-shrink-0" size={20} />
-                <div>
-                  <p className="text-gray-800 font-medium">{hotelInfo.address}</p>
-                  <p className="text-sm text-gray-600">{hotelInfo.postalCode}</p>
-                </div>
-              </div>
+            {/* Desktop Menu */}
+            <div className="hidden md:flex space-x-8 items-center">
+              {['Home', 'Distances', 'Attractions', 'Itineraries', 'Tips'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item.toLowerCase())}
+                  className="text-gray-600 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >
+                  {item}
+                </button>
+              ))}
+              <a href="tel:+911112345678" className="bg-indigo-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-700 transition-colors">
+                Book Now
+              </a>
+            </div>
+
+            {/* Mobile menu button */}
+            <div className="flex items-center md:hidden">
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-indigo-600 focus:outline-none"
+              >
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Features Grid */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h3 className="font-bold text-gray-800 mb-3">Hotel Features:</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {features.map((feature, idx) => (
-              <div key={idx} className="flex items-center gap-2 text-sm text-gray-700 bg-purple-50 px-3 py-2 rounded-lg">
-                <CheckCircle className="text-purple-600 flex-shrink-0" size={16} />
-                <span>{feature}</span>
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+              {['Home', 'Distances', 'Attractions', 'Itineraries', 'Tips'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => scrollToSection(item.toLowerCase())}
+                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50"
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section */}
+      <div id="home" className="relative bg-indigo-900 text-white overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-blue-900 opacity-90"></div>
+        <div className="absolute inset-0" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1920&q=80')", backgroundSize: 'cover', backgroundPosition: 'center', mixBlendMode: 'overlay', opacity: 0.2 }}></div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 flex flex-col md:flex-row items-center gap-12">
+          <div className="flex-1 text-center md:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
+              <Star className="w-4 h-4 text-yellow-400 fill-current" />
+              <span className="text-sm font-medium text-white/90">{hotelInfo.rating} Rated on Booking.com</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+              {hotelInfo.name}
+            </h1>
+            <p className="text-xl text-indigo-100 mb-8 max-w-2xl leading-relaxed">
+              Your gateway to Delhi. Steps away from New Delhi Railway Station and Connaught Place. Comfort meets convenience.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+              <button onClick={() => scrollToSection('distances')} className="px-8 py-3.5 bg-white text-indigo-900 rounded-full font-bold hover:bg-gray-100 transition-colors shadow-lg flex items-center justify-center gap-2">
+                <Navigation size={20} />
+                Explore Location
+              </button>
+              <button onClick={() => scrollToSection('attractions')} className="px-8 py-3.5 bg-indigo-600/50 backdrop-blur-md border border-white/20 text-white rounded-full font-bold hover:bg-indigo-600/70 transition-colors flex items-center justify-center gap-2">
+                <MapPin size={20} />
+                Nearby Attractions
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 w-full max-w-md bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10 shadow-2xl">
+            <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+              <CheckCircle className="text-green-400" /> Why Guests Love Us
+            </h3>
+            <div className="space-y-3">
+              {features.slice(0, 5).map((feature, idx) => (
+                <div key={idx} className="flex items-center gap-3 text-indigo-50 bg-white/5 p-3 rounded-lg">
+                  <CheckCircle size={16} className="text-indigo-300 flex-shrink-0" />
+                  <span>{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-10 grid md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-xl p-6 shadow-xl border border-gray-100 flex items-start gap-4 hover:transform hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-purple-100 p-3 rounded-lg">
+              <Train className="text-purple-600 w-8 h-8" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Railway Station</p>
+              <h3 className="text-2xl font-bold text-gray-900">500 m</h3>
+              <p className="text-sm text-gray-600 mt-1">5-7 min walk</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-xl border border-gray-100 flex items-start gap-4 hover:transform hover:-translate-y-1 transition-transform duration-300">
+            <div className="bg-green-100 p-3 rounded-lg">
+              <MapPin className="text-green-600 w-8 h-8" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Connaught Place</p>
+              <h3 className="text-2xl font-bold text-gray-900">1.6 km</h3>
+              <p className="text-sm text-gray-600 mt-1">Shopping Hub</p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 shadow-xl border border-gray-100 flex items-start gap-4 hover:transform hover:-translate-y-1 transition-transform duration-300">
+             <div className="bg-blue-100 p-3 rounded-lg">
+              <Building2 className="text-blue-600 w-8 h-8" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider">U.S. Embassy</p>
+              <h3 className="text-2xl font-bold text-gray-900">9-10 km</h3>
+              <p className="text-sm text-gray-600 mt-1">Diplomatic Enclave</p>
+            </div>
+          </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
+        
+        {/* Distances Section */}
+        <section id="distances" className="scroll-mt-24">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-indigo-600 font-semibold tracking-wide uppercase text-sm">Location</span>
+            <h2 className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+              Prime Location, Ultimate Convenience
+            </h2>
+            <p className="mt-4 text-xl text-gray-500">
+              Stay in the heart of Delhi with effortless connectivity to major transit points.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {destinations.map((dest, index) => {
+              const Icon = dest.icon;
+              return (
+                <div key={index} className="group bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-300 flex flex-col h-full">
+                  <div className={`h-2 w-full bg-${dest.color}-500`}></div>
+                  <div className="p-8 flex-1 flex flex-col">
+                    <div className="flex items-center justify-between mb-6">
+                      <div className={`p-3 rounded-xl ${getColorClass(dest.color).split(' ')[0]} ${getColorClass(dest.color).split(' ')[1]}`}>
+                        <Icon size={32} />
+                      </div>
+                      <span className="text-2xl font-bold text-gray-900">{dest.distance}</span>
+                    </div>
+
+                    <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
+                      {dest.name}
+                    </h3>
+                    
+                    <div className="space-y-4 text-gray-600 mb-6 flex-1">
+                      {dest.address && <p className="text-sm">{dest.address}</p>}
+                      <div className="flex items-center gap-2 text-sm font-medium">
+                        <Clock size={16} className="text-gray-400" />
+                        <span>{dest.time}</span>
+                      </div>
+                      <p className="text-sm italic bg-gray-50 p-3 rounded-lg border border-gray-100">{dest.details}</p>
+                    </div>
+
+                    <a
+                      href={dest.mapsLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full inline-flex justify-center items-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
+                        dest.color === 'purple' ? 'bg-purple-50 text-purple-700 hover:bg-purple-100' :
+                        dest.color === 'green' ? 'bg-green-50 text-green-700 hover:bg-green-100' :
+                        'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                      }`}
+                    >
+                      <Navigation size={18} />
+                      Navigate on Maps
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Attractions Section */}
+        <section id="attractions" className="scroll-mt-24">
+           <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+            <div>
+              <span className="text-indigo-600 font-semibold tracking-wide uppercase text-sm">Explore</span>
+              <h2 className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                Must-Visit Attractions
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+               {['UNESCO Sites', 'Religious', 'Shopping', 'Historical'].map((tag) => (
+                 <span key={tag} className="px-4 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold hover:bg-indigo-50 hover:text-indigo-600 transition-colors cursor-default">
+                   {tag}
+                 </span>
+               ))}
+            </div>
+           </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {nearbyAttractions.map((attraction, idx) => (
+              <div key={idx} className="bg-white rounded-xl border border-gray-200 hover:border-indigo-300 hover:shadow-xl transition-all duration-300 p-6 flex flex-col h-full">
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-full font-bold uppercase tracking-wide">
+                    {attraction.category}
+                  </span>
+                  <span className="flex items-center text-sm font-bold text-gray-900 gap-1">
+                    <MapPin size={14} className="text-indigo-500" /> {attraction.distance}
+                  </span>
+                </div>
+
+                <h4 className="text-lg font-bold text-gray-900 mb-2">{attraction.name}</h4>
+                <p className="text-sm text-gray-600 mb-6 flex-1">{attraction.description}</p>
+
+                <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-auto">
+                   <div className="flex items-center gap-2 text-xs font-semibold text-gray-500">
+                     <Clock size={14} />
+                     {attraction.time}
+                   </div>
+                   <a
+                    href={attraction.mapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-indigo-600 hover:text-indigo-800 text-sm font-bold flex items-center gap-1"
+                  >
+                    View Route <ArrowUp size={14} className="rotate-45" />
+                  </a>
+                </div>
               </div>
             ))}
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Distance Information */}
-      <div className="bg-white rounded-xl shadow-xl p-6 mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <Navigation className="text-indigo-600" size={28} />
-          Distance to Your Destinations
-        </h2>
-        
-        <div className="space-y-4">
-          {destinations.map((dest, index) => {
-            const Icon = dest.icon;
-            return (
-              <div key={index} className={`bg-${dest.color}-50 border-2 border-${dest.color}-200 rounded-xl p-5 hover:shadow-lg transition-shadow`}>
-                <div className="flex items-start gap-4">
-                  <div className={`bg-${dest.color}-100 p-3 rounded-lg`}>
-                    <Icon className={`text-${dest.color}-600`} size={32} />
-                  </div>
-                  
-                  <div className="flex-1">
-                    <h3 className={`text-xl font-bold text-${dest.color}-900 mb-1`}>
-                      {dest.name}
-                    </h3>
-                    {dest.address && (
-                      <p className="text-sm text-gray-600 mb-1">{dest.address}</p>
-                    )}
-                    {dest.postalCode && (
-                      <p className="text-xs text-gray-500 mb-2">{dest.postalCode}</p>
-                    )}
-                    
-                    <div className="grid md:grid-cols-2 gap-3 mt-3">
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <p className="text-xs text-gray-600 mb-1">Distance:</p>
-                        <p className="font-bold text-gray-800 text-lg">{dest.distance}</p>
-                      </div>
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <p className="text-xs text-gray-600 mb-1">Travel Time:</p>
-                        <p className="font-bold text-gray-800 text-lg">{dest.time}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="mt-3 flex items-center justify-between">
-                      <p className="text-sm text-gray-600 italic">{dest.details}</p>
-                      <a
-                        href={dest.mapsLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-2 bg-${dest.color}-600 text-white px-4 py-2 rounded-lg hover:bg-${dest.color}-700 transition-colors font-semibold text-sm`}
-                      >
-                        <MapPin size={16} />
-                        View Route on Maps
-                      </a>
-                    </div>
-                  </div>
-                </div>
+        {/* Itineraries Section */}
+        <section id="itineraries" className="scroll-mt-24 bg-gradient-to-br from-indigo-50 via-white to-purple-50 rounded-3xl p-8 md:p-12">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+              Suggested Itineraries
+            </h2>
+            <p className="mt-4 text-lg text-gray-600">
+              Curated plans to make the most of your stay in Delhi.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+               <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-6">
+                 <span className="text-2xl">🕌</span>
+               </div>
+               <h4 className="text-xl font-bold text-gray-900 mb-4">Day 1: Old Delhi Heritage</h4>
+               <ul className="space-y-4 mb-6">
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Morning</span>
+                   <span>Red Fort & Jama Masjid</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Afternoon</span>
+                   <span>Chandni Chowk Market & Street Food</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Evening</span>
+                   <span>India Gate (Light & Sound show)</span>
+                 </li>
+               </ul>
+               <div className="text-xs font-semibold text-green-700 bg-green-50 px-4 py-2 rounded-lg inline-block">
+                 Full Day • Historic
+               </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+               <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-6">
+                 <span className="text-2xl">🏛️</span>
+               </div>
+               <h4 className="text-xl font-bold text-gray-900 mb-4">Day 2: Modern Delhi & UNESCO</h4>
+               <ul className="space-y-4 mb-6">
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Morning</span>
+                   <span>Humayun's Tomb (UNESCO Site)</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Afternoon</span>
+                   <span>Qutub Minar & Lunch</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Evening</span>
+                   <span>Lodhi Gardens & Relaxation</span>
+                 </li>
+               </ul>
+               <div className="text-xs font-semibold text-purple-700 bg-purple-50 px-4 py-2 rounded-lg inline-block">
+                 Full Day • Scenic
+               </div>
+            </div>
+
+             <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+               <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mb-6">
+                 <span className="text-2xl">🕉️</span>
+               </div>
+               <h4 className="text-xl font-bold text-gray-900 mb-4">Day 3: Spiritual Journey</h4>
+               <ul className="space-y-4 mb-6">
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Morning</span>
+                   <span>Akshardham Temple</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Afternoon</span>
+                   <span>Lotus Temple & Gurudwara Bangla Sahib</span>
+                 </li>
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Evening</span>
+                   <span>Connaught Place Shopping</span>
+                 </li>
+               </ul>
+               <div className="text-xs font-semibold text-orange-700 bg-orange-50 px-4 py-2 rounded-lg inline-block">
+                 Full Day • Cultural
+               </div>
+            </div>
+
+             <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+               <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-6">
+                 <span className="text-2xl">⚡</span>
+               </div>
+               <h4 className="text-xl font-bold text-gray-900 mb-4">Half Day Express</h4>
+               <ul className="space-y-4 mb-6">
+                 <li className="flex gap-3 text-sm text-gray-700">
+                   <span className="font-bold min-w-[4rem]">Tour</span>
+                   <span>India Gate → Rashtrapati Bhavan → Connaught Place</span>
+                 </li>
+               </ul>
+               <div className="text-xs font-semibold text-blue-700 bg-blue-50 px-4 py-2 rounded-lg inline-block">
+                 4-5 Hours • Quick
+               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Tips Section */}
+        <section id="tips" className="scroll-mt-24">
+           <div className="grid md:grid-cols-2 gap-8">
+             <div className="bg-amber-50 rounded-2xl p-8 border border-amber-100">
+               <h3 className="text-xl font-bold text-amber-900 mb-6 flex items-center gap-2">
+                 🚗 Travel Tips
+               </h3>
+               <ul className="space-y-4">
+                  <li className="flex items-start gap-3">
+                    <span className="bg-amber-100 p-1 rounded text-amber-600 text-xs">WALK</span>
+                    <span className="text-sm text-amber-900"><strong>To Railway Station:</strong> Just 500 meters away. Walking is often faster than a rickshaw due to traffic.</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="bg-amber-100 p-1 rounded text-amber-600 text-xs">METRO</span>
+                    <span className="text-sm text-amber-900"><strong>Nearest Metro:</strong> Ramakrishna Ashram Marg (200m). Best for long distances.</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="bg-amber-100 p-1 rounded text-amber-600 text-xs">APPS</span>
+                    <span className="text-sm text-amber-900"><strong>Ride Hailing:</strong> Uber and Ola are reliable. Auto-rickshaws are great for short trips (bargain hard!).</span>
+                  </li>
+               </ul>
+             </div>
+
+             <div className="bg-rose-50 rounded-2xl p-8 border border-rose-100">
+               <h3 className="text-xl font-bold text-rose-900 mb-6 flex items-center gap-2">
+                 🍽️ Foodie's Guide
+               </h3>
+               <ul className="space-y-4">
+                  <li className="flex items-start gap-3">
+                    <span className="bg-rose-100 p-1 rounded text-rose-600 text-xs">STREET</span>
+                    <span className="text-sm text-rose-900"><strong>Paranthe Wali Gali:</strong> Famous fried bread lane in Old Delhi (3.5 km).</span>
+                  </li>
+                   <li className="flex items-start gap-3">
+                    <span className="bg-rose-100 p-1 rounded text-rose-600 text-xs">MEAT</span>
+                    <span className="text-sm text-rose-900"><strong>Karim's:</strong> Legendary Mughal cuisine near Jama Masjid (3.2 km).</span>
+                  </li>
+                   <li className="flex items-start gap-3">
+                    <span className="bg-rose-100 p-1 rounded text-rose-600 text-xs">SNACK</span>
+                    <span className="text-sm text-rose-900"><strong>Haldiram's:</strong> Hygienic and delicious chaat in Connaught Place (1.6 km).</span>
+                  </li>
+               </ul>
+             </div>
+           </div>
+        </section>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-gray-300 py-12 border-t border-gray-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div className="col-span-1 md:col-span-2">
+              <div className="flex items-center gap-2 mb-4">
+                 <Hotel className="text-indigo-500" />
+                 <span className="text-xl font-bold text-white">Hotel Saina International</span>
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Quick Summary */}
-      <div className="grid md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white shadow-lg">
-          <Train size={32} className="mb-2" />
-          <h3 className="font-bold text-lg mb-1">Railway Station</h3>
-          <p className="text-2xl font-bold">500m</p>
-          <p className="text-sm opacity-90">5-7 min walk</p>
-        </div>
-        
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white shadow-lg">
-          <MapPin size={32} className="mb-2" />
-          <h3 className="font-bold text-lg mb-1">Shivaji Stadium</h3>
-          <p className="text-2xl font-bold">1.6 km</p>
-          <p className="text-sm opacity-90">8-12 min drive</p>
-          <a
-            href="https://www.google.com/maps/dir/Hotel+Saina+International,+2324,+Chuna+Mandi,+Paharganj,+Delhi,+110055/Shivaji+Stadium+Metro+Station,+Baba+Kharak+Singh+Marg,+Connaught+Place,+New+Delhi,+110001"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 mt-3 bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-3 py-1.5 rounded-lg transition-colors text-xs font-semibold"
-          >
-            <Navigation size={12} />
-            View Route
-          </a>
-        </div>
-        
-        <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white shadow-lg">
-          <Building2 size={32} className="mb-2" />
-          <h3 className="font-bold text-lg mb-1">U.S. Embassy</h3>
-          <p className="text-2xl font-bold">9-10 km</p>
-          <p className="text-sm opacity-90">18-25 min drive</p>
-          <a
-            href="https://www.google.com/maps/dir/Hotel+Saina+International,+2324,+Chuna+Mandi,+Paharganj,+Delhi,+110055/U.S.+Embassy,+Shantipath,+Chanakyapuri,+New+Delhi,+110021"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 mt-3 bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-3 py-1.5 rounded-lg transition-colors text-xs font-semibold"
-          >
-            <Navigation size={12} />
-            View Route
-          </a>
-        </div>
-      </div>
-
-      {/* City Attractions */}
-      <div className="bg-white rounded-xl shadow-xl p-6 mb-6">
-        <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <Star className="text-yellow-500" size={28} />
-          Must-Visit Delhi Attractions
-        </h3>
-        
-        {/* Category Tabs */}
-        <div className="mb-4">
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-semibold">UNESCO Sites (3)</span>
-            <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">Religious (5)</span>
-            <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">Shopping (3)</span>
-            <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm font-semibold">Historical (6)</span>
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {nearbyAttractions.map((attraction, idx) => (
-            <div key={idx} className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border-2 border-gray-200 hover:border-indigo-300 hover:shadow-lg transition-all">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-800 mb-1">{attraction.name}</h4>
-                  <span className="inline-block px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs rounded-full font-semibold mb-2">
-                    {attraction.category}
-                  </span>
-                  <p className="text-xs text-gray-600 mb-2">{attraction.description}</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between pt-2 border-t border-gray-300">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <p className="text-xs text-gray-500">Distance</p>
-                    <p className="font-bold text-indigo-600">{attraction.distance}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Time</p>
-                    <p className="font-bold text-gray-700">{attraction.time}</p>
-                  </div>
-                </div>
-                <a
-                  href={attraction.mapsLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 transition-colors text-xs font-semibold"
-                >
-                  <Navigation size={12} />
-                  Route
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* UNESCO Heritage Sites Highlight */}
-        <div className="mt-6 bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-lg p-4">
-          <h4 className="font-bold text-purple-900 mb-2 flex items-center gap-2">
-            <Star className="text-yellow-500" size={20} />
-            UNESCO World Heritage Sites (Must Visit!)
-          </h4>
-          <div className="grid md:grid-cols-3 gap-3 text-sm">
-            <div className="bg-white rounded p-3">
-              <p className="font-semibold text-purple-800">🏛️ Red Fort</p>
-              <p className="text-xs text-gray-600">Mughal architecture masterpiece</p>
-            </div>
-            <div className="bg-white rounded p-3">
-              <p className="font-semibold text-purple-800">🕌 Humayun's Tomb</p>
-              <p className="text-xs text-gray-600">Inspiration for Taj Mahal</p>
-            </div>
-            <div className="bg-white rounded p-3">
-              <p className="font-semibold text-purple-800">🗼 Qutub Minar</p>
-              <p className="text-xs text-gray-600">World's tallest brick minaret</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Suggested Itineraries */}
-      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-300 rounded-xl p-6 mb-6">
-        <h3 className="font-bold text-blue-900 mb-4 text-lg">🗓️ Suggested Day-Wise Itineraries:</h3>
-        
-        <div className="space-y-4">
-          <div className="bg-white rounded-lg p-4 border-l-4 border-green-500">
-            <h4 className="font-bold text-green-800 mb-2">Day 1: Old Delhi Heritage Tour</h4>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p>🕐 Morning: <strong>Red Fort</strong> (3.5 km) → <strong>Jama Masjid</strong> (3.2 km)</p>
-              <p>🕐 Afternoon: <strong>Chandni Chowk Market</strong> & Lunch at Paranthe Wali Gali</p>
-              <p>🕐 Evening: <strong>India Gate</strong> (4.5 km) → Light & Sound show</p>
-              <p className="text-xs text-green-700 mt-2">⏱️ Total Time: Full day | All sites within 5 km</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-4 border-l-4 border-purple-500">
-            <h4 className="font-bold text-purple-800 mb-2">Day 2: New Delhi & UNESCO Sites</h4>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p>🕐 Morning: <strong>Humayun's Tomb</strong> (8 km) UNESCO Site</p>
-              <p>🕐 Afternoon: <strong>Qutub Minar</strong> (16 km) UNESCO Site + Lunch</p>
-              <p>🕐 Evening: <strong>Lodhi Gardens</strong> (7 km) → Relaxation</p>
-              <p className="text-xs text-purple-700 mt-2">⏱️ Total Time: Full day | Book car/taxi for convenience</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-4 border-l-4 border-orange-500">
-            <h4 className="font-bold text-orange-800 mb-2">Day 3: Spiritual & Modern Delhi</h4>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p>🕐 Morning: <strong>Akshardham Temple</strong> (10.5 km) - Arrive by 9 AM</p>
-              <p>🕐 Afternoon: <strong>Lotus Temple</strong> (15 km) + <strong>Gurudwara Bangla Sahib</strong> (1.9 km)</p>
-              <p>🕐 Evening: <strong>Connaught Place</strong> (1.6 km) → Shopping & Dinner</p>
-              <p className="text-xs text-orange-700 mt-2">⏱️ Total Time: Full day | Use metro for quick travel</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg p-4 border-l-4 border-blue-500">
-            <h4 className="font-bold text-blue-800 mb-2">Half Day: Quick Delhi Tour (4-5 hours)</h4>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p>🕐 <strong>India Gate</strong> (4.5 km) → <strong>Rashtrapati Bhavan</strong> (5 km) → <strong>Connaught Place</strong> (1.6 km)</p>
-              <p className="text-xs text-blue-700 mt-2">⏱️ Perfect for short layovers or limited time</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 bg-yellow-50 border border-yellow-300 rounded-lg p-3">
-          <p className="text-sm text-gray-700">
-            <strong>💡 Pro Tips:</strong> Start early (8 AM), avoid peak hours, book HOHO bus for convenient sightseeing, 
-            carry water & sunscreen, dress modestly for religious sites
-          </p>
-        </div>
-      </div>
-
-      {/* Travel Tips */}
-      <div className="bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-xl p-6 mb-6">
-        <h3 className="font-bold text-amber-900 mb-4 text-lg">🚗 Travel Tips & Transportation:</h3>
-        <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
-          <div className="space-y-2">
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">🚶</span>
-              <span><strong>To Railway Station:</strong> Just walk! Only 500 meters away</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">🚕</span>
-              <span><strong>To Connaught Place:</strong> Quick 8-12 min drive or 20 min walk</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">🚗</span>
-              <span><strong>To Embassy:</strong> Book Uber/Ola (18-25 min)</span>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">🕐</span>
-              <span><strong>Peak Hours:</strong> 8-10 AM & 5-8 PM (add 10-15 min)</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">🚇</span>
-              <span><strong>Metro Access:</strong> Ramakrishna Ashram Marg Metro (200m away)</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-amber-600 font-bold">✈️</span>
-              <span><strong>Airport:</strong> Free shuttle service available (15 km away)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Food & Shopping Recommendations */}
-      <div className="bg-gradient-to-r from-pink-50 to-rose-50 border-2 border-pink-300 rounded-xl p-6 mb-6">
-        <h3 className="font-bold text-pink-900 mb-4 text-lg">🍽️ Must-Try Food & Shopping Spots:</h3>
-        
-        <div className="grid md:grid-cols-2 gap-4">
-          <div className="bg-white rounded-lg p-4">
-            <h4 className="font-bold text-pink-800 mb-3 flex items-center gap-2">
-              🍜 Famous Food Spots
-            </h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Paranthe Wali Gali</strong> (Old Delhi)</span>
-                <span className="text-pink-600 text-xs">3.5 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Karim's</strong> (Near Jama Masjid)</span>
-                <span className="text-pink-600 text-xs">3.2 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Haldiram's</strong> (Connaught Place)</span>
-                <span className="text-pink-600 text-xs">1.6 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Kuremal Mohan Lal</strong> (Stuffed Kulfi)</span>
-                <span className="text-pink-600 text-xs">3 km</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-700"><strong>Main Bazaar</strong> (Street Food)</span>
-                <span className="text-pink-600 text-xs">200m</span>
+              <p className="text-sm text-gray-400 mb-6 max-w-sm">
+                Your comfortable home in the heart of New Delhi. Experience the best of Indian hospitality.
+              </p>
+              <div className="flex gap-4">
+                <a href="#" className="text-gray-400 hover:text-white transition-colors"><Instagram size={20} /></a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors"><Facebook size={20} /></a>
+                <a href="#" className="text-gray-400 hover:text-white transition-colors"><Mail size={20} /></a>
               </div>
             </div>
-          </div>
 
-          <div className="bg-white rounded-lg p-4">
-            <h4 className="font-bold text-pink-800 mb-3 flex items-center gap-2">
-              🛍️ Best Shopping Areas
-            </h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Connaught Place</strong> (Brands)</span>
-                <span className="text-pink-600 text-xs">1.6 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Chandni Chowk</strong> (Traditional)</span>
-                <span className="text-pink-600 text-xs">3.5 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Karol Bagh</strong> (Wholesale)</span>
-                <span className="text-pink-600 text-xs">1.9 km</span>
-              </div>
-              <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-gray-700"><strong>Paharganj Market</strong> (Budget)</span>
-                <span className="text-pink-600 text-xs">100m</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-gray-700"><strong>Dilli Haat</strong> (Handicrafts)</span>
-                <span className="text-pink-600 text-xs">4 km</span>
-              </div>
+            <div>
+              <h4 className="text-white font-bold mb-4">Contact</h4>
+              <ul className="space-y-2 text-sm">
+                <li className="flex items-center gap-2"><Phone size={14} className="text-indigo-500" /> +91 11 1234 5678</li>
+                <li className="flex items-center gap-2"><Mail size={14} className="text-indigo-500" /> info@hotelsaina.com</li>
+                <li className="flex items-start gap-2"><MapPin size={14} className="text-indigo-500 mt-1" /> 2324, Chuna Mandi, Paharganj, New Delhi</li>
+              </ul>
+            </div>
+
+             <div>
+              <h4 className="text-white font-bold mb-4">Quick Links</h4>
+              <ul className="space-y-2 text-sm">
+                <li><button onClick={() => scrollToSection('distances')} className="hover:text-indigo-400 transition-colors">Location</button></li>
+                <li><button onClick={() => scrollToSection('attractions')} className="hover:text-indigo-400 transition-colors">Attractions</button></li>
+                <li><button onClick={() => scrollToSection('itineraries')} className="hover:text-indigo-400 transition-colors">Itineraries</button></li>
+              </ul>
             </div>
           </div>
+          <div className="border-t border-gray-800 pt-8 text-center text-xs text-gray-500">
+            © {new Date().getFullYear()} Hotel Saina International. All rights reserved.
+          </div>
         </div>
+      </footer>
 
-        <div className="mt-4 bg-rose-50 rounded-lg p-3 border border-rose-200">
-          <p className="text-sm text-gray-700">
-            <strong>🌶️ Food Tip:</strong> Try Delhi's famous chaat, butter chicken, kebabs, and parathas. 
-            Don't miss the street food in Old Delhi (ensure it's from busy, hygienic stalls).
-          </p>
-        </div>
-      </div>
+      {/* Scroll to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-8 right-8 bg-indigo-600 text-white p-3 rounded-full shadow-lg transition-all duration-300 z-50 ${
+          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+        } hover:bg-indigo-700`}
+      >
+        <ArrowUp size={24} />
+      </button>
 
-      {/* Why This Hotel */}
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 rounded-xl p-6">
-        <h3 className="font-bold text-green-900 mb-3 text-lg">🏆 Why Hotel Saina International is Perfect for Exploring Delhi:</h3>
-        <div className="grid md:grid-cols-2 gap-3 text-sm">
-          <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-            <p className="font-semibold text-green-800 mb-1">✓ Unbeatable Railway Access</p>
-            <p className="text-gray-700">Only 500m walk - perfect for arrivals/departures</p>
-          </div>
-          <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-            <p className="font-semibold text-green-800 mb-1">✓ Central Location</p>
-            <p className="text-gray-700">Close to Connaught Place (1.6 km) - shopping & dining hub</p>
-          </div>
-          <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-            <p className="font-semibold text-green-800 mb-1">✓ Great Connectivity</p>
-            <p className="text-gray-700">Easy access to all major Delhi attractions</p>
-          </div>
-          <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-            <p className="font-semibold text-green-800 mb-1">✓ Family Friendly</p>
-            <p className="text-gray-700">Family rooms, safe area, 24-hour services</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
